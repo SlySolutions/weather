@@ -63,7 +63,7 @@ Dit zijn de momenten die het project beter maakten. Ze zijn bijna allemaal door 
 2. `python3 src/build.py` schrijft `sly-weather.html` en `site/weather/index.html`.
 3. Test lokaal (een simpele webserver in de map volstaat) en op een telefoon via de live URL.
 4. Upload `index.html` naar `public_html/weather` (cPanel → File Manager), plus `.htaccess` of `og-image.png` als die veranderd zijn. Verander je `sw.js`, verhoog dan de cachenaam erin. Controleer daarna met `curl -sI -H 'Accept-Encoding: gzip' https://slysolutions.nl/weather/` dat `content-encoding: gzip` terugkomt.
-5. Commit en push naar GitHub; zet een tag met het versienummer; maak een Release met dat nummer en `sly-weather.html` als bijlage.
+5. Commit en push naar GitHub; zet een tag met het versienummer. Er komt geen Release meer bij: `sly-weather.html` in de repository is altijd de nieuwste versie.
 
 **Een nieuw verzoek of een nieuwe host toevoegen**
 

@@ -40,7 +40,7 @@ No geocoding, no map tiles, no third-party fonts or scripts: the map, fonts and 
 
 ## Run it yourself
 
-Download [`sly-weather.html` from the latest release](../../releases/latest) and open it in a browser, or host the `site/weather/` folder on any https server (then it is installable as a PWA and works offline).
+Download [`sly-weather.html`](sly-weather.html) from this repository (the download button on that page; it is always the newest version) and open it in a browser, or host the `site/weather/` folder on any https server (then it is installable as a PWA and works offline).
 
 ## Build from source
 
