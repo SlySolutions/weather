@@ -20,7 +20,7 @@ Tegelmodus: zet `?tile=strip` achter het adres (of `?tile=now,strip`; ook `map`,
 
 Taal: NL/EN-knop rechtsboven (standaard volgt de browsertaal). Tegels: de tijdlijn staat standaard bovenaan; met ▲▼ verplaats je ze, met de pijl (of een tik op de titel) klap je ze in; volgorde en inklapstand worden onthouden. In nerd mode kun je de volgorde herstellen.
 
-Thema's: Auto, Licht, Donker en Nerd (knoppen rechtsboven). Nerd mode toont onderaan het verzoeklog: precies wat je toestel heeft verstuurd, plus ruwe waarden en instellingen (afronding, model, radar aan/uit, handmatige coördinaten, alles wissen).
+Thema's: Auto, Licht, Donker en Nerd (knoppen rechtsboven). Nerd mode toont onderaan het verzoeklog: precies wat je toestel heeft verstuurd, plus ruwe waarden en instellingen (afronding, model, radar aan/uit, handmatige coördinaten, alles wissen). Model: standaard het KNMI-model; bij "best match" kiest Open-Meteo zelf. In en rond Nederland is dat doorgaans hetzelfde KNMI-model, pas ver over de grens verschilt het. Voor de privacy maakt de keuze niets uit: beide verzoeken gaan naar Open-Meteo, het KNMI krijgt niets.
 
 ## Wat verlaat je toestel
 
