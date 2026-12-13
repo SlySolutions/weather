@@ -15,12 +15,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Sly Weather</title>
 <meta name="application-name" content="Sly Weather">
-<meta name="version" content="1.9.5">
 <!--
   Sly Weather v1.9.5: weather and rain for your own spot in the Netherlands, without sharing your location.
   A Sly Solutions project · https://slysolutions.nl
   Live app      https://slysolutions.nl/weather/
-  Source, issues and ideas: https://github.com/SlySolutions/sly-weather
+  Source, issues and ideas: https://github.com/SlySolutions/weather
   License: CC BY-NC-SA 4.0 (name and logo excluded). Data: Open-Meteo, Buienradar, CBS, OpenStreetMap, GeoNames, 4pp.
 -->
 <meta name="description" content="Weather and rain for your own spot in the Netherlands, without sharing your location.">
@@ -615,7 +614,6 @@ footer a{color:inherit}
 <script>{{LEAFLET_JS}}</script>
 <script>
 /* ============ Data ============ */
-const APP_VERSION = '1.10.3';
 const GEMEENTEN = {{GEMEENTEN}};
 const PROVINCIES = {{PROVINCIES}};
 const LIJNEN = {{LIJNEN}};
@@ -663,7 +661,7 @@ const I18N = {
     nerd_title: 'Nerd mode: wat verlaat je toestel', nerd_sub: 'verzoeklog · ruwe waarden', nolog: 'Nog geen verzoeken.', n_round: 'Afronding', n_model: 'Model', n_fetch: 'ophalen', n_manual: 'Handmatig', n_saveplace: 'Bewaar als plek', n_resetlayout: 'Tegelvolgorde herstellen', n_wipe: 'Wis alle lokale gegevens',
     st_cache: 'Uit cache, {t}', st_upd: 'Bijgewerkt {t}', st_off: 'Geen verbinding, oude data van {t}', st_fail: 'Ophalen mislukt: {e}', st_none: 'Nog niet opgehaald',
     priv_sum: '<b>Privacy.</b> Deze app heeft geen server, account, cookies of statistieken.', privacy: 'Je plek staat alleen in de lokale opslag van deze browser. Per verversing verlaten precies vier verzoeken je toestel: een afgerond coördinaat (≈1 km) naar <b>Open-Meteo</b> voor de verwachting, een verzoek aan Open-Meteo om een <b>vast raster van 10 x 10 modelpunten over heel Nederland</b> voor het kaartje na de radaruren (voor iedereen identiek, zegt niets over jou), een verzoek om het <b>landelijke radarbeeld van Buienradar</b> en een om de <b>landelijke metingen van de ruim 40 KNMI-weerstations</b> via Buienradar, beide ook voor iedereen identiek. De buienverwachting voor jouw plek wordt uit dat beeld op je eigen toestel afgelezen, en het dichtstbijzijnde station kies je toestel zelf. De knop <b>Mijn locatie</b> vraagt de positie aan je toestel, rondt die meteen af en gebruikt alleen dat afgeronde punt; de ruwe positie wordt niet bewaard en verlaat het toestel niet. Staat Mijn locatie aan, dan onthoudt de app alleen dát, niet waar je bent, en vraagt hij de positie bij elke verversing opnieuw. Deze beperkingen worden afgedwongen door een Content-Security-Policy in de pagina. Elke server ziet onvermijdelijk je IP-adres.',
-    footer_by: 'Een <b>Sly Solutions</b>-project · <u>slysolutions.nl</u> ↗ · v' + APP_VERSION, footer_data: 'Data: Open-Meteo (CC BY 4.0, KNMI-model) · Buienradar · CBS/Kadaster · © OpenStreetMap-bijdragers (ODbL) · GeoNames · 4pp · geen cookies, geen trackers · <a href="https://github.com/SlySolutions/sly-weather" rel="noopener" target="_blank">broncode op GitHub</a> · <a href="https://github.com/SlySolutions/sly-weather/issues" rel="noopener" target="_blank">fout of idee melden</a>',
+    footer_by: 'Een <b>Sly Solutions</b>-project · <u>slysolutions.nl</u> ↗', footer_data: 'Data: Open-Meteo (CC BY 4.0, KNMI-model) · Buienradar · CBS/Kadaster · © OpenStreetMap-bijdragers (ODbL) · GeoNames · 4pp · geen cookies, geen trackers · <a href="https://github.com/SlySolutions/weather" rel="noopener" target="_blank">broncode op GitHub</a> · <a href="https://github.com/SlySolutions/weather/issues" rel="noopener" target="_blank">fout of idee melden</a>',
     kv_coord: 'coördinaat verzonden', kv_round: 'afgerond op {n} decimalen', kv_model: 'model', kv_tz: 'tijdzone', kv_px: 'radar pixel', kv_px_v: 'x={x} y={y} van {w}×{h}, {n} beelden, 3×3 max', kv_na: 'niet beschikbaar', kv_bounds: 'radar hoekpunten', kv_levels: 'radar niveaus (−60…+55 min)', kv_q: 'kwartieren mm (komende 6 u)', kv_cache: 'cache', kv_cache_v: 'localStorage bb_cache, 10 min geldig', kv_places: 'opgeslagen plekken',
     mv_up: 'Omhoog', mv_down: 'Omlaag', fold: 'In- of uitklappen',
     min: 'min', hour: 'uur', hours: 'uur', h: 'u', km_h: 'km/u',
@@ -723,7 +721,7 @@ const I18N = {
     nerd_title: 'Nerd mode: what leaves your device', nerd_sub: 'request log · raw values', nolog: 'No requests yet.', n_round: 'Rounding', n_model: 'Model', n_fetch: 'fetch', n_manual: 'Manual', n_saveplace: 'Save as place', n_resetlayout: 'Reset tile order', n_wipe: 'Wipe all local data',
     st_cache: 'From cache, {t}', st_upd: 'Updated {t}', st_off: 'Offline, data from {t}', st_fail: 'Fetch failed: {e}', st_none: 'Not fetched yet',
     priv_sum: '<b>Privacy.</b> This app has no server, account, cookies or analytics.', privacy: 'Your place lives only in this browser\'s local storage. Each refresh sends exactly four requests: a rounded coordinate (≈1 km) to <b>Open-Meteo</b> for the forecast, a request to Open-Meteo for a <b>fixed grid of 10 x 10 model points over the whole Netherlands</b> for the map beyond the radar hours (identical for everyone, says nothing about you), a request for the <b>national Buienradar radar image</b> and one for the <b>national readings of the 40-odd KNMI weather stations</b> via Buienradar, both also identical for everyone. The shower forecast for your spot is read from that image on your own device, and your device picks the nearest station itself. The <b>My location</b> button asks the device for its position, rounds it at once and uses only that rounded point; the raw position is never stored and never leaves the device. While My location is on, the app remembers only that it is on, not where you are, and asks for the position again on every refresh. These limits are enforced by a Content-Security-Policy in the page. Any server inevitably sees your IP address.',
-    footer_by: 'A <b>Sly Solutions</b> project · <u>slysolutions.nl</u> ↗ · v' + APP_VERSION, footer_data: 'Data: Open-Meteo (CC BY 4.0, KNMI model) · Buienradar · CBS/Kadaster · © OpenStreetMap contributors (ODbL) · GeoNames · 4pp · no cookies, no trackers · <a href="https://github.com/SlySolutions/sly-weather" rel="noopener" target="_blank">source on GitHub</a> · <a href="https://github.com/SlySolutions/sly-weather/issues" rel="noopener" target="_blank">report a bug or idea</a>',
+    footer_by: 'A <b>Sly Solutions</b> project · <u>slysolutions.nl</u> ↗', footer_data: 'Data: Open-Meteo (CC BY 4.0, KNMI model) · Buienradar · CBS/Kadaster · © OpenStreetMap contributors (ODbL) · GeoNames · 4pp · no cookies, no trackers · <a href="https://github.com/SlySolutions/weather" rel="noopener" target="_blank">source on GitHub</a> · <a href="https://github.com/SlySolutions/weather/issues" rel="noopener" target="_blank">report a bug or idea</a>',
     kv_coord: 'coordinate sent', kv_round: 'rounded to {n} decimals', kv_model: 'model', kv_tz: 'time zone', kv_px: 'radar pixel', kv_px_v: 'x={x} y={y} of {w}×{h}, {n} frames, 3×3 max', kv_na: 'not available', kv_bounds: 'radar bounds', kv_levels: 'radar levels (−60…+55 min)', kv_q: '15-min mm (next 6 h)', kv_cache: 'cache', kv_cache_v: 'localStorage bb_cache, valid 10 min', kv_places: 'saved places',
     mv_up: 'Move up', mv_down: 'Move down', fold: 'Collapse or expand',
     min: 'min', hour: 'hour', hours: 'hours', h: 'h', km_h: 'km/h',
@@ -1351,7 +1349,7 @@ function render(lat, lon) {
   kv['raster / grid'] = grid ? `${GRID.n} x ${GRID.n}, ${grid.p[0].length} h` : t('kv_na');
   kv[t('kv_q')] = meteo.minutely_15.precipitation.filter((_, i) => { const ts = parseLocal(meteo.minutely_15.time[i]); return ts + 900000 > now && ts < now + 6 * 3600000; }).join(' ');
   const ob = obsNear('ta'); kv[t('kv_obs')] = ob ? `${ob.st.n} (${Math.round(ob.km)} km, ${clock(ob.st.t)}): ${ob.st.ta}°, ${Math.round(ob.st.ws)} km/u, ${ob.st.sun ?? '–'} W/m²` : t('kv_na');
-  kv['versie / version'] = APP_VERSION; kv[t('kv_cache')] = t('kv_cache_v'); kv[t('kv_places')] = places.map(p => `${p.name} ${p.lat},${p.lon}`).join(' | ');
+  kv[t('kv_cache')] = t('kv_cache_v'); kv[t('kv_places')] = places.map(p => `${p.name} ${p.lat},${p.lon}`).join(' | ');
   setKV(kv);
 }
 function renderStrip(s, rs) {

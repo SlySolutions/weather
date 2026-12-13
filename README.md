@@ -60,7 +60,7 @@ App: CC BY-NC-SA 4.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE) (name and logo
 
 This is a first release and real-world feedback is the fastest way to improve it.
 
-- **Bug or something unclear?** Open an [issue](../../issues/new?template=bug.md). A screenshot and the version number (bottom of the page) help a lot.
+- **Bug or something unclear?** Open an [issue](../../issues/new?template=bug.md). A screenshot helps a lot.
 - **Idea?** Open an [idea](../../issues/new?template=idea.md), or comment on an existing one.
 - **Like it?** A star helps others find it, and the live app at [slysolutions.nl/weather](https://slysolutions.nl/weather/) is free to share.
 

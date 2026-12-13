@@ -8,6 +8,6 @@ labels: bug
 
 **Where? / Waar?** (live app at slysolutions.nl/weather, downloaded file, phone or desktop, browser)
 
-**App version** (bottom of the page, e.g. v1.0):
+**When did you last open or download the app** (roughly):
 
 **Steps or screenshot / Stappen of schermafbeelding:**
