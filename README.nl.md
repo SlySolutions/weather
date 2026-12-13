@@ -20,7 +20,7 @@ Tegelmodus: zet `?tile=strip` achter het adres (of `?tile=now,strip`; ook `map`,
 
 Taal: NL/EN-knop rechtsboven (standaard volgt de browsertaal). Tegels: de tijdlijn staat standaard bovenaan; met ▲▼ verplaats je ze, met de pijl (of een tik op de titel) klap je ze in; volgorde en inklapstand worden onthouden. In nerd mode kun je de volgorde herstellen.
 
-Thema's: Auto, Licht, Donker en Nerd (knoppen rechtsboven). Nerd mode toont onderaan het verzoeklog: precies wat je toestel heeft verstuurd, plus ruwe waarden en instellingen (afronding, model, radar aan/uit, handmatige coördinaten, alles wissen). Model: standaard het KNMI-model; bij "best match" kiest Open-Meteo zelf. In en rond Nederland is dat doorgaans hetzelfde KNMI-model, pas ver over de grens verschilt het. Voor de privacy maakt de keuze niets uit: beide verzoeken gaan naar Open-Meteo, het KNMI krijgt niets.
+Thema's: Auto, Licht, Donker en Nerd (knoppen rechtsboven). Nerd mode toont onderaan het verzoeklog: precies wat je toestel heeft verstuurd, plus ruwe waarden. Instellingen (afronding, model, radar aan/uit, handmatige coördinaten, tegelvolgorde herstellen, alles wissen) staan in een eigen blok: in nerd mode altijd zichtbaar, in de andere thema's via Menu → Instellingen. Afronding: zo grof wordt je plek afgerond voordat hij naar Open-Meteo gaat. Model: standaard het KNMI-model; bij "best match" kiest Open-Meteo zelf. In en rond Nederland is dat doorgaans hetzelfde KNMI-model, pas ver over de grens verschilt het. Voor de privacy maakt de keuze niets uit: beide verzoeken gaan naar Open-Meteo, het KNMI krijgt niets.
 
 ## Wat verlaat je toestel
 
@@ -70,7 +70,7 @@ Permissies: `INTERNET`, en `ACCESS_FINE_LOCATION` alleen als je de GPS-knop wilt
 
 - De intensiteit uit de radarpixels is een schatting op kleur (licht/matig/zwaar); de millimeters komen van Open-Meteo.
 - Het "nu"-beeld in de radarsprite is aangenomen als beeld 13 van 24 (12 terug, 12 vooruit). Controleer dit bij echte regen in nerd mode; afwijking is hooguit 5 minuten.
-- De ingebouwde kaart dekt alleen Nederland. Daarbuiten: coördinaten handmatig invullen in nerd mode.
+- De ingebouwde kaart dekt alleen Nederland. Daarbuiten: coördinaten handmatig invullen onder Menu → Instellingen.
 - Wegen en rivieren zijn vereenvoudigd tot ±60 m en tonen één rijbaan; de A10-ring en knooppunten zijn daardoor schematisch. Plaatsnamen en postcodecentroïden zijn nauwkeurig genoeg voor de afronding van ±1 km.
 - Mist komt in banken: het station kan mist meten terwijl jouw straat helder is, en andersom. Voor veel plekken staat er geen station met een zichtmeter binnen 15 km; dan komt het zicht uit het model, en dat kan uren te vroeg of te laat zijn. De regel over aanvriezende mist is geen waarschuwing van het KNMI en kan vals alarm geven of iets missen.
 - Officiële KNMI-waarschuwingen zijn vanuit een los HTML-bestand niet op te halen (KNMI vraagt een API-sleutel, MeteoAlarm staat geen browserverzoeken toe); in een app-schil of via een eigen domein kan dat wel.
