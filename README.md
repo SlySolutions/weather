@@ -48,7 +48,7 @@ Download [`sly-weather.html`](sly-weather.html) from this repository (the downlo
 python3 src/build.py
 ```
 
-`src/app_template.html` holds the app (CSS, HTML, JavaScript). `build.py` inlines the fonts, Leaflet and the map data from `src/data/`, computes the Content-Security-Policy hashes for the inline scripts, and writes `site/weather/index.html` (hosted copy with manifest, service worker and share preview) and `sly-weather.html` (standalone copy for opening from disk). Map data was prepared from CBS/Kadaster, OpenStreetMap (Overpass), GeoNames and the 4pp postcode table; the preparation scripts are not needed to build.
+`src/app_template.html` holds the app (CSS, HTML, JavaScript). `build.py` inlines the fonts, Leaflet, the map data from `src/data/` and the icon, computes the Content-Security-Policy hashes for the inline scripts, and writes `site/weather/index.html` (hosted copy with manifest, service worker and share preview) and `sly-weather.html` (standalone copy for opening from disk). Map data was prepared from CBS/Kadaster, OpenStreetMap (Overpass), GeoNames and the 4pp postcode table; the preparation scripts are not needed to build. `python3 src/make_icon.py` (needs Pillow) writes the icon: `src/icon-tab.png` for the browser tab and `src/icon-touch.png` for a shortcut on a phone, a cloud with rain and a sun behind it. The build puts both in the page as data URLs, so the icon costs no request and is part of the standalone file too. The icons in the manifest (`site/weather/icon-*.png`, for the installed app on Android) are separate files and still show the Sly Solutions mark.
 
 ## Data and licenses
 

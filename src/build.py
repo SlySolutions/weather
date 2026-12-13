@@ -3,10 +3,10 @@
 Source: https://github.com/SlySolutions/weather · License CC BY-NC-SA 4.0
 
 Assembles ../sly-weather.html and ../site/weather/index.html from app_template.html:
-fonts, Leaflet, map data and the logo are inlined so the app is one self-contained file.
+fonts, Leaflet, map data, the logo and the icon (browser tab, phone shortcut) are inlined so the app is one self-contained file.
 The Content-Security-Policy meta tag gets a sha256 hash per inline script, so the browser
 enforces "nothing but Open-Meteo and Buienradar (radar image, station readings)" instead of the app just promising it.
-Blocks between <!-- site-only --> and <!-- /site-only --> (manifest, icons, service worker,
+Blocks between <!-- site-only --> and <!-- /site-only --> (manifest, service worker,
 share preview) are left out of the standalone file, which is meant to be opened from disk."""
 import base64, hashlib, json, os, re
 H = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +17,7 @@ ASSETS = {
     '{{FONT_MANROPE}}': B('fonts/manrope.woff2'), '{{FONT_MONO400}}': B('fonts/spacemono400.woff2'), '{{FONT_MONO700}}': B('fonts/spacemono700.woff2'),
     '{{LEAFLET_CSS}}': S('libs/leaflet.css'), '{{LEAFLET_JS}}': S('libs/leaflet.js'),
     '{{BRAND_SVG_SMALL}}': brand,
+    '{{ICON_TAB}}': B('icon-tab.png'), '{{ICON_TOUCH}}': B('icon-touch.png'),   # written by make_icon.py
     '{{GEMEENTEN}}': S('data/nl_gemeenten.json'), '{{PROVINCIES}}': S('data/nl_provincies.json'),
     '{{LIJNEN}}': S('data/nl_lijnen.json'), '{{PLAATSEN}}': S('data/nl_plaatsen.txt').replace('\\', '\\\\').replace('`', ''),
     '{{PC4}}': S('data/nl_pc4.txt').strip(),
