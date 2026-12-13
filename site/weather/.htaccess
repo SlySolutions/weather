@@ -12,4 +12,7 @@ AddType application/manifest+json .webmanifest
   </FilesMatch>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "no-referrer"
+  # Apparaattoegang: alleen locatie, en alleen voor de eigen pagina (de knop "Mijn locatie"). De rest gebruikt de app niet en staat uit.
+  # Een browser bewaart toestemmingen per website, niet per map; deze regel geldt voor deze map.
+  Header set Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), display-capture=()"
 </IfModule>
