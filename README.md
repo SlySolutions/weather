@@ -3,7 +3,7 @@
 **Weather and rain for your own spot in the Netherlands, without sharing your location.**
 A single HTML file: no server, no account, no cookies, no analytics. Dutch and English.
 
-Live: **https://slysolutions.nl/weather/** (open on your phone and choose *Add to home screen*).
+Live: **https://slysolutions.nl/weather/** (open on your phone and choose *Add to home screen*). https://slysolutions.nl/slyweather/ redirects there.
 
 *Nederlands: zie [README.nl.md](README.nl.md). Design decisions and background (Dutch): [docs/](docs/).*
 
