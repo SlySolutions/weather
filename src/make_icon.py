@@ -3,6 +3,10 @@
 next to this script. build.py inlines both in the page as data URLs, so the browser tab and a shortcut on a phone
 show the icon without an extra request, and the icon travels along when the page is saved and opened locally.
 
+Sly Weather is also an installable app, and a manifest can only point to files. So the same drawing is written to
+../site/weather/ as well: icon-192.png and icon-512.png (rounded tile), icon-maskable-512.png (full square, the drawing
+inside the safe zone that Android may cut a circle from) and apple-touch-icon.png (kept in the service worker's list).
+
 The drawing: a light cloud with orange rain, and an amber sun with short rays behind it. Rain for your own spot,
 with the sun never far away."""
 import math, os
@@ -40,23 +44,31 @@ def weather(d, n, ox, oy, k):
     for x in (.36, .55, .74):            # three slanting streaks of rain
         stroke(d, P(x, .76), P(x - .07, .93), .085 * u, ORANGE)
 
-def draw(size, rounded):
-    """One icon of size x size pixels. rounded: dark tile with round corners on a transparent ground (browser tab);
-    otherwise a full dark square (phones cut their own shape out of it, so the drawing stays further from the edge)."""
+def draw(size, rounded, k):
+    """One icon of size x size pixels, the drawing in a box of k times the size. rounded: dark tile with round corners
+    on a transparent ground; otherwise a full dark square (phones cut their own shape out of it, so the drawing stays
+    further from the edge)."""
     n = size * S
     im = Image.new('RGBA', (n, n), (0, 0, 0, 0) if rounded else BG)
     d = ImageDraw.Draw(im)
     if rounded:
         d.rounded_rectangle([0, 0, n - 1, n - 1], radius=n * 0.22, fill=BG)
-    k = 0.88 if rounded else 0.66
     o = (1 - k) / 2
     weather(d, n, o - 0.03 * k, o - 0.01 * k, k)
     return im.resize((size, size), Image.LANCZOS)
 
-for name, size, rounded in (('icon-touch.png', 180, False), ('icon-tab.png', 64, True)):
-    im = draw(size, rounded)
-    # Few colours are enough for a flat drawing: a palette keeps the two icons small inside the one HTML file
+SITE = os.path.join(H, '..', 'site', 'weather')
+ICONS = (                                # file, pixels, rounded tile, share of the icon the drawing takes
+    (os.path.join(H, 'icon-touch.png'), 180, False, 0.66),
+    (os.path.join(H, 'icon-tab.png'), 64, True, 0.88),
+    (os.path.join(SITE, 'icon-192.png'), 192, True, 0.80),
+    (os.path.join(SITE, 'icon-512.png'), 512, True, 0.80),
+    (os.path.join(SITE, 'icon-maskable-512.png'), 512, False, 0.62),
+    (os.path.join(SITE, 'apple-touch-icon.png'), 180, False, 0.66),
+)
+for out, size, rounded, k in ICONS:
+    im = draw(size, rounded, k)
+    # Few colours are enough for a flat drawing: a palette keeps the icons small, also inside the one HTML file
     im = im.quantize(64, method=Image.Quantize.FASTOCTREE) if rounded else im.convert('RGB').quantize(64, method=Image.Quantize.MEDIANCUT)
-    out = os.path.join(H, name)
     im.save(out, optimize=True)
-    print('written', name, os.path.getsize(out), 'bytes')
+    print('written', os.path.relpath(out, os.path.join(H, '..')), os.path.getsize(out), 'bytes')
