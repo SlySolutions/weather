@@ -50,13 +50,20 @@ def assemble(template, scripts_expected):
     assert chr(0x2014) not in t, 'em dash in output of ' + template
     return t, csp
 
-def write(path, text):
-    open(path, 'w', encoding='utf-8').write(text); print('geschreven', os.path.relpath(path, os.path.join(H, '..')), round(len(text.encode()) / 1024), 'KB')
+LIMIT = 1024 * 1024   # "under 1 MB" means at most 1,048,576 bytes for the hosted page (site/weather/index.html)
+
+def write(path, text, limit=None):
+    """Write a file and print its size in bytes; with a limit also the room left, and stop before writing when it is over."""
+    rel, n = os.path.relpath(path, os.path.join(H, '..')), len(text.encode('utf-8'))
+    if limit and n > limit:
+        raise SystemExit(f'GESTOPT: {rel} wordt {n} bytes, dat is {n - limit} boven de grens van {limit} bytes (1 MB). Niets geschreven.')
+    open(path, 'w', encoding='utf-8').write(text)
+    print('geschreven', rel, n, 'bytes' + (f', nog {limit - n} bytes ruimte tot de grens van {limit}' if limit else ''))
 
 site = os.path.join(H, '..', 'site', 'weather')
 t, csp = assemble('app_template.html', 4)   # early theme/tile script, Leaflet, app, service worker
 if os.path.isdir(site):
-    write(os.path.join(site, 'index.html'), t)
+    write(os.path.join(site, 'index.html'), t, LIMIT)
 standalone = re.sub(r'<!-- site-only -->.*?<!-- /site-only -->\n?', '', t, flags=re.S)
 assert 'site-only' not in standalone
 write(os.path.join(H, '..', 'sly-weather.html'), standalone)

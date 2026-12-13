@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQaftiBbW8a0D+Xomi4VHxTKddH2JxeaemqybBOUslY=' 'sha256-XJrs/DDkVkUZ29zdzFOkGCJ9zHVo5hnpdi3c7HYJ7Uc=' 'sha256-RoYqQn+dFQN5rW++jrbRxSnOllVYcb/i7p+P3i5vUh8=' 'sha256-jeLDJ9Blm7yGp8B0LxX0Mc4ub+Ny0Urn2rISMrRX8QE='; style-src 'unsafe-inline'; img-src 'self' data: https://image.buienradar.nl https://image-cdn.buienradar.nl; connect-src https://api.open-meteo.com https://data.buienradar.nl; font-src data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FQaftiBbW8a0D+Xomi4VHxTKddH2JxeaemqybBOUslY=' 'sha256-XJrs/DDkVkUZ29zdzFOkGCJ9zHVo5hnpdi3c7HYJ7Uc=' 'sha256-f9E/b4NL7FFLEcNMSoSMJnec8pOTzvk9dtW0/MB1ANs=' 'sha256-jeLDJ9Blm7yGp8B0LxX0Mc4ub+Ny0Urn2rISMrRX8QE='; style-src 'unsafe-inline'; img-src 'self' data: https://image.buienradar.nl https://image-cdn.buienradar.nl; connect-src https://api.open-meteo.com https://data.buienradar.nl; font-src data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#14171B">
@@ -174,6 +174,7 @@ input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
 .now .ico{font-size:2.2rem;line-height:1}
 .rainline{margin-top:14px;padding:12px 14px;border-radius:calc(var(--radius) - 4px);background:var(--bg-3);display:flex;gap:10px;align-items:flex-start}
 .rainline.wet{background:var(--accent-soft)}
+.rainline.alert{border-left:4px solid var(--accent)}
 .rainline .t{font-weight:800}
 .rainline .s{font-size:.85rem;color:var(--text-2)}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -295,8 +296,8 @@ footer a{color:inherit}
 .welcome .eyebrow{margin-bottom:6px;display:block}
 .welcome h1{margin-bottom:0}
 /* Naar boven: zwevend rechtsonder (duimbereik), pas na een schermhoogte scrollen */
-.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:35;width:44px;height:44px;border-radius:999px;border:1px solid transparent;background:var(--accent);color:#1B1208;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
-.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:35;width:44px;height:44px;border-radius:999px;border:1px solid transparent;background:var(--accent);color:#1B1208;box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.totop.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
 :root[data-theme="nerd"] .totop{border-radius:2px;background:var(--text);color:var(--bg)}
 .iconbtn.ghost{visibility:hidden}
 /* ---- Tijdlijn: uitlezing, canvas, legenda, tekst ---- */
@@ -484,8 +485,10 @@ footer a{color:inherit}
             <div class="desc"><span class="ico" id="nowico" aria-hidden="true"></span> <span id="nowdesc">…</span></div>
             <div class="sub" id="nowsub"></div>
             <div class="sub" id="nowlight" hidden></div>
+            <div class="sub" id="nowvis" hidden></div>
           </div>
         </div>
+        <div class="rainline alert" id="nowalert" hidden><div><div><b></b> <span></span></div><div class="s"></div></div></div>
         <div class="rainline" id="rainline"><div><div class="t" id="raintitle">…</div><div class="s" id="rainsub"></div></div></div>
         <div class="kpis">
           <div class="kpi"><div class="k" data-i18n="next1h">Komend uur</div><div class="v" id="mm1">– <small>mm</small></div><div class="s" id="mm1s"></div></div>
@@ -512,7 +515,8 @@ footer a{color:inherit}
     <section class="card tl" id="tlcard" data-card="tl" hidden>
       <div class="head"><h2 data-i18n="tl_title">Tijdlijn</h2><span class="eyebrow" data-i18n="tl_sub">sleep het oranje bolletje</span></div>
       <div class="body">
-        <div class="readout"><div class="when"><b id="r-day"></b><span id="r-time"></span><span class="src" id="r-src"></span></div><div class="big"><span class="ico" id="r-ico" aria-hidden="true"></span><span class="temp" id="r-temp"></span><span class="txt" id="r-txt"></span></div><div class="kv" id="r-kv"></div></div>
+        <div class="readout"><div class="when"><b id="r-day"></b><span id="r-time"></span><span class="src" id="r-src"></span></div><div class="big"><span class="ico" id="r-ico" aria-hidden="true"></span><span class="temp" id="r-temp"></span><span class="txt" id="r-txt"></span></div><div class="kv" id="r-kv"></div><div class="kv" id="r-vis" hidden></div></div>
+        <div class="rainline alert" id="tlalert" hidden><div><div><b></b> <span></span></div><div class="s"></div></div></div>
         <div class="rainline" id="tlrain" hidden><div><div class="t" id="tlraint"></div><div class="s" id="tlrains"></div></div></div>
         <div class="kpis" id="tlkpis" hidden><div class="kpi"><div class="k" data-i18n="next1h">Komend uur</div><div class="v" id="tlmm1"></div><div class="s" id="tlmm1s"></div></div><div class="kpi"><div class="k" data-i18n="next12h_s">12 uur</div><div class="v" id="tlmm12"></div><div class="s" id="tlmm12s"></div></div><div class="kpi"><div class="k" data-i18n="drywin">Droog venster</div><div class="v" id="tldry" style="font-size:1rem"></div><div class="s" id="tldrys"></div></div></div>
         <div class="tlhead"><button class="btn small" id="nowbtn" type="button" data-i18n="now">Nu</button><div class="seg" id="zoom" role="group"><button type="button" data-z="3">3 u</button><button type="button" data-z="12">12 u</button><button type="button" data-z="24">24 u</button><button type="button" data-z="72">3 d</button><button type="button" data-z="168">7 d</button></div></div>
@@ -8144,7 +8148,7 @@ const I18N = {
     light: 'licht', measured_in: 'gemeten in {st} ({km} km, {t})', lt_model: 'modelschatting', kv_obs: 'meetstation (dichtstbij)',
     lt_sun: 'zonnig', lt_mixed: 'half zonnig', lt_grey: 'grijs', lt_dull: 'grauw', lt_dark: 'erg grauw en donker', lt_dusk: 'schemerig', lt_night: 'donker',
     map_hide: 'Kaartje verbergen', map_show: 'Kaartje tonen', map_lock: 'Kaart vast: alleen + en −, je plek in het midden. Tik om slepen en pinch aan te zetten.', map_free: 'Kaart vrij: slepen en pinch. Tik om weer vast te zetten.', m_menu: 'Menu', help_btn: 'Uitleg', help_title: 'Uitleg', help_close: 'Sluiten', priv_btn: 'Privacy', tl_day: 'dagwissel (00:00)',
-    help_html: '<li><b>Plek.</b> Kies je plek op de kaart of zoek op plaatsnaam of postcode. Bovenaan wissel je tussen bewaarde plekken. <b>✕</b> haalt de gekozen plek weg, <b>+</b> voegt een plek toe en <b>⌖</b> toont het weer voor waar je nu bent.</li><li><b>Tijdlijn.</b> Sleep het oranje bolletje door de komende uren en dagen. De cijfers en het kaartje volgen mee. Het verhaal eronder gaat altijd over vandaag.</li><li><b>Regen.</b> Het komende uur komt van de regenradar, alles daarna van het KNMI-weermodel. Hoe verder vooruit, hoe onzekerder.</li><li><b>Wind.</b> Windkracht staat in Beaufort (Bft): van 0 windstil tot 12 orkaan, met km/u erbij.</li><li><b>Tegels.</b> Met ▲ en ▼ zet je een tegel hoger of lager, met het pijltje ernaast klap je hem in. Onder <b>≡</b> kies je welke tegels je ziet.</li><li><b>Uiterlijk.</b> ◐ volgt je toestel, ☀ is licht, ☾ is donker en ⌨ is nerd. Met NL en EN wissel je van taal.</li><li><b>Als app.</b> Kies in het menu van je browser "Toevoegen aan beginscherm". De app opent dan net als een gewone app.</li><li><b>Privacy.</b> Geen account en geen cookies. Je plek blijft op dit toestel. Onderaan de pagina staat precies wat er wordt opgevraagd.</li>', chip_hint: 'Tik: aan of uit (bewaard). Lang indrukken: even alleen dit deel, tot je het menu sluit.', all: 'Alles',
+    help_html: '<li><b>Plek.</b> Kies je plek op de kaart of zoek op plaatsnaam of postcode. Bovenaan wissel je tussen bewaarde plekken. <b>✕</b> haalt de gekozen plek weg, <b>+</b> voegt een plek toe en <b>⌖</b> toont het weer voor waar je nu bent.</li><li><b>Tijdlijn.</b> Sleep het oranje bolletje door de komende uren en dagen. De cijfers en het kaartje volgen mee. Het verhaal eronder gaat altijd over vandaag.</li><li><b>Regen.</b> Het komende uur komt van de regenradar, alles daarna van het KNMI-weermodel. Hoe verder vooruit, hoe onzekerder.</li><li><b>Wind.</b> Windkracht staat in Beaufort (Bft): van 0 windstil tot 12 orkaan, met km/u erbij.</li><li><b>Tegels.</b> Met ▲ en ▼ zet je een tegel hoger of lager, met het pijltje ernaast klap je hem in. Onder <b>≡</b> kies je welke tegels je ziet.</li><li><b>Uiterlijk.</b> ◐ volgt je toestel, ☀ is licht, ☾ is donker en ⌨ is nerd. Met NL en EN wissel je van taal.</li><li><b>Als app.</b> Kies in het menu van je browser "Toevoegen aan beginscherm". De app opent dan net als een gewone app. Houd daarna het pictogram ingedrukt voor snelkoppelingen naar Buien, Nu, Tijdlijn en Radar (Android).</li><li><b>Privacy.</b> Geen account en geen cookies. Je plek blijft op dit toestel. Onderaan de pagina staat precies wat er wordt opgevraagd.</li>', chip_hint: 'Tik: aan of uit (bewaard). Lang indrukken: even alleen dit deel, tot je het menu sluit.', all: 'Alles',
     bft_hint: 'Bft = Beaufort: windkracht van 0 (windstil) tot 12 (orkaan).',
     bft_names: ['windstil', 'zwak', 'zwak', 'matig', 'matig', 'vrij krachtig', 'krachtig', 'hard', 'stormachtig', 'storm', 'zware storm', 'zeer zware storm', 'orkaan'],
     k_chance: 'kans {p}%', k_peak: 'piek {v} mm/u · {t}', k_dry: 'droog', next12h_s: '12 uur',
@@ -8153,6 +8157,8 @@ const I18N = {
     s_temp: 'Het is {temp}° en {lt}', s_feels_wind: ', maar door de wind voelt het als {f}°', s_feels: ', het voelt als {f}°', s_t1: '; over een uur {t}°',
     s_wind: 'Wind uit het {dir}, {bft} Bft ({bn}, {ws} km/u)', s_up: ', die het komende uur aantrekt naar {b} Bft', s_down: ', die het komende uur afneemt naar {b} Bft', s_gust: ', met stoten tot {g}',
     s_wet_lot: 'Sinds {t} is er flink wat regen gevallen (±{mm} mm), dus buiten is het nog nat.', s_wet_bit: 'Sinds {t} viel er wat regen (±{mm} mm); buiten kan het nog nat zijn.', s_slip: 'Met temperaturen rond het vriespunt kan het glad zijn.',
+    vis: 'zicht', fog_w: ['nevel', 'mist', 'dichte mist', 'zeer dichte mist'], kv_tg: 'grond', ff_t: 'Let op: aanvriezende mist.', ff_b: 'Wegen en fietspaden kunnen plaatselijk glad zijn.', ff_s: 'Berekend op je toestel uit {s}. Geen officiële waarschuwing.', ff_mm: 'meting en model', ff_m: 'het model',
+    s_ffog: 'Aanvriezende mist: wegen en fietspaden kunnen plaatselijk glad zijn.', s_fog: 'Het model verwacht {f} van {a} tot {b}.', s_fog_on: 'Volgens het model houdt de mist aan tot {b}.',
     s_meas: 'Het weerstation in {st} ({km} km) meet {ta}° ({t}).', s_rise: 'De zon komt op om {t}.', s_set: 'De zon gaat onder om {t}.',
     s_tmax: 'Later vandaag wordt het maximaal {t}°, rond {at}.', s_tfall: 'Later vandaag zakt de temperatuur naar {t}°.', s_tflat: 'Later vandaag blijft het rond {t}°.',
     s_dry: 'Het blijft droog.', s_dry_p: 'Het blijft waarschijnlijk droog, al is er tot {p}% kans op een bui.', s_rain: 'Regen tussen {a} en {b}, samen ±{mm} mm', s_rain_off: 'Af en toe regen tussen {a} en {b}, samen ±{mm} mm', s_peak: ', het hardst rond {t} ({v} mm/u)',
@@ -8204,7 +8210,7 @@ const I18N = {
     light: 'light', measured_in: 'measured at {st} ({km} km, {t})', lt_model: 'model estimate', kv_obs: 'weather station (nearest)',
     lt_sun: 'sunny', lt_mixed: 'partly sunny', lt_grey: 'grey', lt_dull: 'dull', lt_dark: 'very dull and dark', lt_dusk: 'dusky', lt_night: 'dark',
     map_hide: 'Hide map', map_show: 'Show map', map_lock: 'Map locked: + and − only, your place in the centre. Tap to allow drag and pinch.', map_free: 'Map free: drag and pinch. Tap to lock again.', m_menu: 'Menu', help_btn: 'How it works', help_title: 'How it works', help_close: 'Close', priv_btn: 'Privacy', tl_day: 'new day (00:00)',
-    help_html: '<li><b>Place.</b> Pick your spot on the map or search by town or postcode. At the top you switch between saved places. <b>✕</b> removes the chosen place, <b>+</b> adds one and <b>⌖</b> shows the weather for where you are now.</li><li><b>Timeline.</b> Drag the orange handle through the coming hours and days. The numbers and the small map follow along. The story below is always about today.</li><li><b>Rain.</b> The next hour comes from the rain radar, everything after that from the KNMI weather model. The further ahead, the less certain.</li><li><b>Wind.</b> Wind force is in Beaufort (Bft): from 0 calm to 12 hurricane, with km/h alongside.</li><li><b>Tiles.</b> ▲ and ▼ move a tile up or down, the arrow next to them folds it. Under <b>≡</b> you choose which tiles you see.</li><li><b>Look.</b> ◐ follows your device, ☀ is light, ☾ is dark and ⌨ is nerd. NL and EN switch the language.</li><li><b>As an app.</b> Choose "Add to home screen" in your browser menu. It then opens like a normal app.</li><li><b>Privacy.</b> No account and no cookies. Your place stays on this device. The bottom of the page lists exactly what is requested.</li>', chip_hint: 'Tap: on or off (saved). Press and hold: only this section for now, until you close the menu.', all: 'All',
+    help_html: '<li><b>Place.</b> Pick your spot on the map or search by town or postcode. At the top you switch between saved places. <b>✕</b> removes the chosen place, <b>+</b> adds one and <b>⌖</b> shows the weather for where you are now.</li><li><b>Timeline.</b> Drag the orange handle through the coming hours and days. The numbers and the small map follow along. The story below is always about today.</li><li><b>Rain.</b> The next hour comes from the rain radar, everything after that from the KNMI weather model. The further ahead, the less certain.</li><li><b>Wind.</b> Wind force is in Beaufort (Bft): from 0 calm to 12 hurricane, with km/h alongside.</li><li><b>Tiles.</b> ▲ and ▼ move a tile up or down, the arrow next to them folds it. Under <b>≡</b> you choose which tiles you see.</li><li><b>Look.</b> ◐ follows your device, ☀ is light, ☾ is dark and ⌨ is nerd. NL and EN switch the language.</li><li><b>As an app.</b> Choose "Add to home screen" in your browser menu. It then opens like a normal app. Then press and hold the icon for shortcuts to Showers, Now, Timeline and Radar (Android).</li><li><b>Privacy.</b> No account and no cookies. Your place stays on this device. The bottom of the page lists exactly what is requested.</li>', chip_hint: 'Tap: on or off (saved). Press and hold: only this section for now, until you close the menu.', all: 'All',
     bft_hint: 'Bft = Beaufort: wind force from 0 (calm) to 12 (hurricane).',
     bft_names: ['calm', 'light air', 'light breeze', 'gentle breeze', 'moderate breeze', 'fresh breeze', 'strong breeze', 'near gale', 'gale', 'strong gale', 'storm', 'violent storm', 'hurricane'],
     k_chance: 'chance {p}%', k_peak: 'peak {v} mm/h · {t}', k_dry: 'dry', next12h_s: '12 hours',
@@ -8213,6 +8219,8 @@ const I18N = {
     s_temp: 'It is {temp}° and {lt}', s_feels_wind: ', but the wind makes it feel like {f}°', s_feels: ', it feels like {f}°', s_t1: '; {t}° in an hour',
     s_wind: 'Wind from the {dir}, {bft} Bft ({bn}, {ws} km/h)', s_up: ', picking up to {b} Bft in the next hour', s_down: ', easing to {b} Bft in the next hour', s_gust: ', with gusts up to {g}',
     s_wet_lot: 'Quite a lot of rain has fallen since {t} (about {mm} mm), so it is still wet outside.', s_wet_bit: 'Some rain fell since {t} (about {mm} mm); it may still be wet outside.', s_slip: 'With temperatures around freezing it may be slippery.',
+    vis: 'visibility', fog_w: ['mist', 'fog', 'dense fog', 'very dense fog'], kv_tg: 'ground', ff_t: 'Heads up: freezing fog.', ff_b: 'Roads and cycle paths may be slippery in places.', ff_s: 'Computed on your device from {s}. Not an official warning.', ff_mm: 'readings and the model', ff_m: 'the model',
+    s_ffog: 'Freezing fog: roads and cycle paths may be slippery in places.', s_fog: 'The model expects {f} from {a} to {b}.', s_fog_on: 'According to the model the fog lasts until {b}.',
     s_meas: 'The weather station at {st} ({km} km) measures {ta}° ({t}).', s_rise: 'The sun rises at {t}.', s_set: 'The sun sets at {t}.',
     s_tmax: 'Later today it reaches {t}°, around {at}.', s_tfall: 'Later today the temperature drops to {t}°.', s_tflat: 'Later today it stays around {t}°.',
     s_dry: 'It stays dry.', s_dry_p: 'It probably stays dry, though there is up to a {p}% chance of a shower.', s_rain: 'Rain between {a} and {b}, about {mm} mm in total', s_rain_off: 'Rain on and off between {a} and {b}, about {mm} mm in total', s_peak: ', heaviest around {t} ({v} mm/h)',
@@ -8620,11 +8628,11 @@ async function refreshAll(force) {
   lastLat = lat; lastLon = lon; placePin();
   try {
     const cache = LS.get('bb_cache', null);
-    const key = `${lat},${lon},${$('model').value},v5`;
+    const key = `${lat},${lon},${$('model').value},v6`;
     if (!force && cache && cache.key === key && Date.now() - cache.ts < 10 * 60 * 1000) {
       meteo = cache.data; grid = cache.grid || null; obs = cache.obs || null; tzOffset = meteo.utc_offset_seconds || 0; setStatus(t('st_cache', {t: clock(cache.ts + tzOffset * 1000)}));
     } else {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,precipitation,is_day,relative_humidity_2m,shortwave_radiation,cloud_cover&minutely_15=precipitation&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day,shortwave_radiation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max&timezone=auto&forecast_days=7&forecast_minutely_15=96&models=${$('model').value}`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,precipitation,is_day,relative_humidity_2m,shortwave_radiation,cloud_cover,visibility&minutely_15=precipitation&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,is_day,shortwave_radiation,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max&timezone=auto&forecast_days=7&forecast_minutely_15=96&models=${$('model').value}`;
       /* Drie verzoeken tegelijk: de plek en het vaste raster over Nederland bij Open-Meteo, en de landelijke metingen van de KNMI-stations via Buienradar (beide voor iedereen gelijk) */
       const t0 = performance.now(); const gu = gridUrl();
       const [r, gr, or] = await Promise.all([fetch(url, {cache: 'no-store'}), fetch(gu, {cache: 'no-store'}).catch(() => null), fetch(OBS_URL, {cache: 'no-store'}).catch(() => null)]); const txt = await r.text();
@@ -8798,6 +8806,8 @@ function render(lat, lon) {
   { const m = meteo.minutely_15; let pk = 0, pt = 0; for (let i = 0; i < m.time.length; i++) { const ts = parseLocal(m.time[i]); if (ts + 15 * 60000 > now && ts < now + 12 * 3600000 && (m.precipitation[i] || 0) > pk) { pk = m.precipitation[i]; pt = ts; } }
     $('mm12s').textContent = pk > 0 ? t('k_peak', {v: fmt1(pk * 4), t: clock(pt)}) : t('k_dry'); }
   $('drys').textContent = dw && dw.e - dw.s < 12 * 3600000 - 60000 ? minsText(Math.round((dw.e - dw.s) / 300000) * 5) : '';
+  /* Zicht en attentieregel, vóór tijdlijn en verhaal: die lezen mee */
+  fogSt = fogState(); $('nowvis').hidden = !fogSt.line; $('nowvis').textContent = fogSt.line; setAlert($('nowalert'));
 
   renderStrip(s, rs);
   renderChart();
@@ -8817,7 +8827,8 @@ function render(lat, lon) {
   kv[t('kv_levels')] = rs ? rs.series.map(x => x.l).join(' ') : '–';
   kv['raster / grid'] = grid ? `${GRID.n} x ${GRID.n}, ${grid.p[0].length} h` : t('kv_na');
   kv[t('kv_q')] = meteo.minutely_15.precipitation.filter((_, i) => { const ts = parseLocal(meteo.minutely_15.time[i]); return ts + 900000 > now && ts < now + 6 * 3600000; }).join(' ');
-  const ob = obsNear('ta'); kv[t('kv_obs')] = ob ? `${ob.st.n} (${Math.round(ob.km)} km, ${clock(ob.st.t)}): ${ob.st.ta}°, ${Math.round(ob.st.ws)} km/u, ${ob.st.sun ?? '–'} W/m²` : t('kv_na');
+  const ob = obsNear('ta'), ov = obsNear('vis', 15), stn = o => `${o.st.n} (${Math.round(o.km)} km, ${clock(o.st.t)})`;
+  kv[t('kv_obs')] = (ob ? `${stn(ob)}: ${ob.st.ta}°, ${Math.round(ob.st.ws)} km/u, ${ob.st.sun ?? '–'} W/m², ${t('humidity')} ${ob.st.rh ?? '–'}%, ${t('kv_tg')} ${ob.st.tg ?? '–'}°` : t('kv_na')) + (ov ? ` · ${t('vis')}: ${stn(ov)} ${Math.round(ov.st.vis)} m` : '');
   kv[t('kv_cache')] = t('kv_cache_v'); kv[t('kv_places')] = places.map(p => `${p.name} ${p.lat},${p.lon}`).join(' | ');
   setKV(kv);
 }
@@ -8840,12 +8851,13 @@ function renderChart() {
   const wrap = $('chartwrap'); const colW = 26, left = 34, right = 10, W = left + N * colW + right;
   const hT = 120, hP = 80, gap = 34, top = 18, H = top + hT + gap + hP + 26;
   const tmin = Math.floor(Math.min(...T) - 1), tmax = Math.ceil(Math.max(...T) + 1);
-  const pmax = Math.max(1, Math.ceil(Math.max(...P) * 2) / 2);
+  /* Ronde stappen, 2 tot 4 streepjes (5,5 mm geeft 0, 2, 4, 6) */
+  const pm = Math.max(1, ...P), pstep = [.5, 1, 2, 5, 10, 20, 50].find(x => pm / x <= 4) || 100, pmax = Math.ceil(pm / pstep - 1e-9) * pstep;
   const xi = i => left + i * colW + colW / 2, yT = v => top + hT - (v - tmin) / (tmax - tmin) * hT, yP = v => top + hT + gap + hP - v / pmax * hP;
   let g = '<g class="grid">';
   const tstep = (tmax - tmin) > 12 ? 4 : 2;
   for (let v = Math.ceil(tmin / tstep) * tstep; v <= tmax; v += tstep) g += `<line x1="${left}" x2="${W - right}" y1="${yT(v)}" y2="${yT(v)}"/><text x="${left - 6}" y="${yT(v) + 3}" text-anchor="end">${v}°</text>`;
-  for (let v = 0; v <= pmax; v += pmax / 2) g += `<line x1="${left}" x2="${W - right}" y1="${yP(v)}" y2="${yP(v)}"/><text x="${left - 6}" y="${yP(v) + 3}" text-anchor="end">${v}</text>`;
+  for (let v = 0; v <= pmax + 1e-9; v += pstep) g += `<line x1="${left}" x2="${W - right}" y1="${yP(v)}" y2="${yP(v)}"/><text x="${left - 6}" y="${yP(v) + 3}" text-anchor="end">${v % 1 ? fmt1(v) : v}</text>`;
   g += '</g>';
   let path = '', area = `M${xi(0)},${yT(tmin)}`;
   T.forEach((v, i) => { path += (i ? 'L' : 'M') + xi(i).toFixed(1) + ',' + yT(v).toFixed(1); area += `L${xi(i).toFixed(1)},${yT(v).toFixed(1)}`; });
@@ -8958,7 +8970,7 @@ function hourAt(ms) {
   const v = k => lerp(h[k][i] ?? 0, h[k][i + 1] ?? h[k][i] ?? 0, r);
   const j = r < .5 ? i : i + 1;
   return {temp: v('temperature_2m'), feels: v('apparent_temperature'), ws: v('wind_speed_10m'), gust: v('wind_gusts_10m'), cloud: v('cloud_cover'),
-    wd: h.wind_direction_10m[j], code: h.weather_code[j], day: h.is_day[j], prob: h.precipitation_probability[Math.ceil(f)] ?? 0, mm: h.precipitation[Math.ceil(f)] ?? 0, i};
+    wd: h.wind_direction_10m[j], code: h.weather_code[j], day: h.is_day[j], prob: h.precipitation_probability[Math.ceil(f)] ?? 0, mm: h.precipitation[Math.ceil(f)] ?? 0, i, j};
 }
 function dayAt(ms) { const d = meteo.daily; for (let i = 0; i < d.time.length; i++) if (dayOf(parseLocal(d.time[i] + 'T00:00')) === dayOf(ms)) return i; return -1; }
 function setRange() { const now = nowLocal(); tStart = now - 3600000; tEnd = Math.min(tStart + zoomH * 3600000, parseLocal(meteo.hourly.time[meteo.hourly.time.length - 1])); }
@@ -9094,6 +9106,8 @@ function drawReadout() {
     ? [[lc(t('feels')), Math.round(cur.apparent_temperature) + '°'], [t('wind'), wKv(cur.wind_speed_10m, windDir(cur.wind_direction_10m))], [t('humidity'), cur.relative_humidity_2m + '%'], [t('chance'), Math.round(hv.prob) + '%'], [t('gust'), wMain(hv.gust)], [t('cloud'), Math.round(hv.cloud) + '%']].concat(lt ? [[t('light'), lt.word]] : [])
     : [[lc(t('feels')), Math.round(hv.feels) + '°'], [t('r_rain'), (inRadar ? names[b.l] || '0' : fmt1(b ? b.v : 0)) + (inRadar && b.l ? '' : ' ' + t('mmh'))], [t('chance'), Math.round(hv.prob) + '%'],
     [t('wind'), wKv(hv.ws, t('dirs')[Math.round(hv.wd / 45) % 8])], [t('gust'), wMain(hv.gust)], [t('cloud'), Math.round(hv.cloud) + '%']].concat(lt ? [[t('light'), lt.word]] : []);
+  const fh = nearNow ? 0 : fogHour(hv.j); if (fh) kv.push([t('vis'), t('fog_w')[fh]]);
+  $('r-vis').hidden = !(nearNow && fogSt.line); $('r-vis').textContent = nearNow ? fogSt.line : ''; setAlert($('tlalert'), !nearNow);
   $('r-kv').innerHTML = kv.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join(''); $('r-kv').title = t('bft_hint');
   $('tlrain').hidden = !nearNow; $('tlkpis').hidden = !nearNow;
   if (nearNow) { $('tlrain').className = 'rainline' + ($('rainline').classList.contains('wet') ? ' wet' : ''); $('tlraint').textContent = $('raintitle').textContent; $('tlrains').textContent = $('rainsub').textContent; $('tlmm1').innerHTML = $('mm1').innerHTML; $('tlmm12').innerHTML = $('mm12').innerHTML; $('tldry').textContent = $('dry').textContent; ['mm1s', 'mm12s', 'drys'].forEach(k => $('tl' + k).textContent = $(k).textContent); }
@@ -9101,13 +9115,45 @@ function drawReadout() {
 /* ============ Licht en metingen in de buurt ============ */
 function parseObs(j) {
   const ms = (j && j.actual && j.actual.stationmeasurements) || [];
-  return ms.map(m => ({n: (m.stationname || '').replace(/^Meetstation /, ''), lat: m.lat, lon: m.lon, t: m.timestamp ? parseLocal(m.timestamp) : null, ta: m.temperature ?? null, ws: m.windspeed != null ? m.windspeed * 3.6 : null, wd: m.winddirectiondegrees ?? null, sun: m.sunpower ?? null, r1: m.rainFallLastHour ?? null})).filter(m => m.lat && m.lon && m.t);
+  return ms.map(m => ({n: (m.stationname || '').replace(/^Meetstation /, ''), lat: m.lat, lon: m.lon, t: m.timestamp ? parseLocal(m.timestamp) : null, ta: m.temperature ?? null, ws: m.windspeed != null ? m.windspeed * 3.6 : null, wd: m.winddirectiondegrees ?? null, sun: m.sunpower ?? null, r1: m.rainFallLastHour ?? null, vis: m.visibility ?? null, rh: m.humidity ?? null, tg: m.groundtemperature ?? null})).filter(m => m.lat && m.lon && m.t);
 }
-/* Dichtstbijzijnde station met een waarde voor dit veld, binnen 30 km en niet ouder dan 40 minuten */
-function obsNear(f) {
-  const p = currentPlace(); if (!obs || !p) return null; let best = null, bd = 30;
+/* Dichtstbijzijnde station met een waarde voor dit veld, binnen 30 km (zicht: 15 km) en niet ouder dan 40 minuten */
+function obsNear(f, max = 30) {
+  const p = currentPlace(); if (!obs || !p) return null; let best = null, bd = max;
   obs.forEach(m => { if (m[f] == null || nowLocal() - m.t > 40 * 60000) return; const d = Math.hypot((m.lat - p.lat) * 111, (m.lon - p.lon) * 68); if (d < bd) { bd = d; best = m; } });
   return best && {st: best, km: bd};
+}
+/* ============ Zicht en mist ============ */
+/* Sneeuw, zware regen of onweer neemt zelf het zicht weg: dat heet geen mist */
+const hazy = c => (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 65 || c === 67 || c === 82 || c >= 95;
+/* Modelmist: 1 mist (code 45, 48 of zicht onder 1000 m), 2 dicht (onder 200 m); oude cache: geen zicht */
+const fogLvl = (c, v) => hazy(c) ? 0 : v != null && v < 200 ? 2 : c === 45 || c === 48 || (v != null && v < 1000) ? 1 : 0;
+const fogHour = i => { const h = meteo.hourly; return fogLvl(h.weather_code[i], h.visibility ? h.visibility[i] : null); };
+/* Koudste lucht van nu en het komende uur, meting en model */
+const coldAir = () => { const o = obsNear('ta'); return Math.min(meteo.current.temperature_2m, hourAt(nowLocal() + 3600000).temp, o ? o.st.ta : 99); };
+/* Zicht nu: gemeten binnen 15 km, anders het model in woorden. ff = aanvriezende mist: mist nu of komend uur en lucht tot 0; grond (10 cm boven gras) telt bij lucht tot 1 */
+let fogSt = {lvl: 0, line: '', ff: null};
+function fogState() {
+  const c = meteo.current, o = obsNear('vis', 15), w = t('fog_w'), now = nowLocal(), h = meteo.hourly; let lvl, txt = '';
+  if (o) { const v = o.st.vis, hz = hazy(c.weather_code); lvl = hz || v >= 1000 ? 0 : v < 200 ? 2 : 1;
+    if (v < 2000) txt = (v < 1000 ? Math.max(10, Math.floor(v / 10) * 10) + ' m' : fmt1(Math.floor(v / 100) / 10) + ' km') + (hz ? '' : ', ' + w[v < 50 ? 3 : v < 200 ? 2 : v < 1000 ? 1 : 0]);
+  } else { lvl = fogLvl(c.weather_code, c.visibility); if (lvl) txt = w[lvl]; }
+  const fog = lvl || (!o && fogHour(Math.min(h.time.length - 1, Math.floor((now - parseLocal(h.time[0])) / 3600000) + 1)));
+  const air = coldAir(), g = obsNear('tg'), ff = fog && (air <= 0 || (g && g.st.tg <= 0 && air <= 1)) ? {meas: !!(o || g || obsNear('ta'))} : null;
+  return {lvl, ff, line: txt && uc(t('vis')) + ': ' + txt + ' · ' + (o ? t('measured_in', {st: o.st.n, km: Math.round(o.km), t: clock(o.st.t)}) : t('lt_model'))};
+}
+/* Attentieregel: tegel Nu en, op nu, de tijdlijn */
+function setAlert(el, off) {
+  const ff = off ? null : fogSt.ff, d = el.firstElementChild.children; el.hidden = !ff; if (!ff) return;
+  d[0].firstElementChild.textContent = t('ff_t'); d[0].lastElementChild.textContent = t('ff_b'); d[1].textContent = t('ff_s', {s: t(ff.meas ? 'ff_mm' : 'ff_m')});
+}
+/* Eerste mistperiode van het model die binnen 24 uur begint; één helder uur ertussen telt mee */
+function fogSpan() {
+  const h = meteo.hourly, h0 = parseLocal(h.time[0]), now = nowLocal(), n = h.time.length; let a = -1, b = -1, k = 0, d = 0;
+  for (let i = Math.max(0, Math.floor((now - h0) / 3600000)); i < n; i++) { const f = fogHour(i);
+    if (f) { if (a < 0) { if (h0 + i * 3600000 > now + 86400000) return null; a = i; } b = i; k++; if (f > 1) d++; }
+    else if (a >= 0 && !(i + 1 < n && fogHour(i + 1))) break; }
+  return a < 0 ? null : {a: h0 + a * 3600000, b: h0 + (b + 1) * 3600000, dense: d * 2 >= k};
 }
 /* Zonnestand in graden boven de horizon voor een echt UTC-moment (benadering, op enkele tienden van een graad) */
 function sunElev(lat, lon, utc) {
@@ -9172,7 +9218,11 @@ function renderStory() {
   /* Nat buiten: regen van de afgelopen uren (model vanaf middernacht, plus wat het station het laatste uur mat); bij vorst erbij dat het glad kan zijn */
   const o = obsNear('ta'), past = hoursSum(Math.max(dayOf(now) * 86400000, now - 8 * 3600000), now), r1 = o && o.st.r1 > 0 ? o.st.r1 : 0, pmm = Math.max(past.mm, r1);
   if (!wet && pmm >= .3) p1.push(t(pmm >= 2 ? 's_wet_lot' : 's_wet_bit', {mm: fmt1(pmm), t: past.wa != null ? clock(past.wa) : clock(now - 3600000)}));
-  if ((wet || pmm >= .3) && Math.min(tmp, t1) <= 1) p1.push(t('s_slip'));
+  /* Nooit twee gladheidszinnen: aanvriezende mist gaat voor */
+  if (fogSt.ff) p1.push(t('s_ffog')); else if ((wet || pmm >= .3) && Math.round(coldAir()) <= 1) p1.push(t('s_slip'));
+  /* Mistverwachting, bewust met de bron erbij: mist is het zwakste deel van het model */
+  const fg = fogSpan(), fgb = fg && (fg.b - now >= 86400000 ? relDay(fg.b) + ' ' : '') + clock(fg.b), fgOn = fg && fogSt.lvl && fg.a <= now + 3600000;
+  let fgs = fg && !fgOn ? t('s_fog', {f: t('fog_w')[fg.dense ? 2 : 1], a: clock(Math.max(fg.a, Math.floor(now / 3600000) * 3600000)), b: fgb}) : ''; if (fgOn) p1.push(t('s_fog_on', {b: fgb}));
   if (o) p1.push(t('s_meas', {st: o.st.n, km: Math.round(o.km), t: clock(o.st.t), ta: fmt1(o.st.ta)}));
   const d = meteo.daily, di = dayAt(now); let tom = false;
   if (di >= 0) {
@@ -9187,10 +9237,12 @@ function renderStory() {
     if (di + 1 < d.time.length) {
       const n = now < rise ? hoursSum(now, rise) : hoursSum(Math.max(now, set), parseLocal(d.sunrise[di + 1]));
       if (n.n) p2.push(t('s_night', {t: Math.round(n.tn)}) + (n.mm >= .3 ? t('s_night_rain', {mm: fmt1(n.mm)}) : n.p < 40 ? t('s_night_dry') : '.'));
+      if (fgs) { p2.push(fgs); fgs = ''; }
       if (mid - now < 8 * 3600000) { const k = di + 1, mm = d.precipitation_sum[k] || 0; tom = true;
         p2.push(t('s_tom', {w: lc(wmo(d.weather_code[k]).txt), min: Math.round(d.temperature_2m_min[k]), max: Math.round(d.temperature_2m_max[k]), r: mm >= .1 ? t('s_tom_mm', {mm: fmt1(mm)}) : t('s_tom_dry')})); }
     }
   }
+  if (fgs) p2.push(fgs);
   $('tlsumh').textContent = t(tom ? 's_title_tom' : 's_title');
   $('tlsumt').innerHTML = [p1, p2].filter(x => x.length).map(x => '<p>' + x.join(' ') + '</p>').join(''); $('tlsum').hidden = false;
 }
