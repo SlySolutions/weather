@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sly Weather build: a Sly Solutions project (https://slysolutions.nl)
-Source: https://github.com/SlySolutions/sly-weather · License CC BY-NC-SA 4.0
+Source: https://github.com/SlySolutions/weather · License CC BY-NC-SA 4.0
 
 Assembles ../sly-weather.html and ../site/weather/index.html from app_template.html:
 fonts, Leaflet, map data and the logo are inlined so the app is one self-contained file.

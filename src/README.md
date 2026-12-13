@@ -12,4 +12,4 @@ Sly Weather is one HTML file; this folder holds the parts it is built from.
 | `brand.svg` | The Sly Solutions mark used in the footer and the app icon. |
 | `radar_ijking.py` | Calibration of the Buienradar image corners against the province outlines. |
 
-Questions or ideas: open an issue at https://github.com/SlySolutions/sly-weather/issues or visit https://slysolutions.nl.
+Questions or ideas: open an issue at https://github.com/SlySolutions/weather/issues or visit https://slysolutions.nl.

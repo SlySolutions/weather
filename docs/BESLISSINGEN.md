@@ -82,3 +82,4 @@ Gebruik dit als je iets wilt veranderen: elke regel zegt waarom het nu zo is, zo
 - Geen lange gedachtestreep in app, docs, commits of release notes; gebruik een dubbele punt, komma of punt.
 - Nieuw verzoek of nieuwe host? Dan ook de Content-Security-Policy in `build.py` aanpassen, anders blokkeert de browser het.
 - Geen persoonlijke gegevens in repository, commits of profiel.
+- De repository op GitHub heet sinds 13 december 2026 `SlySolutions/weather`, net als het adres van de pagina; de oude naam `sly-weather` verwijst door. De links in de app zelf gaan mee met de volgende versie.
